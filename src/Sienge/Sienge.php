@@ -18,7 +18,7 @@ use Throwable;
  */
 class Sienge
 {
-    private const array REQUIRED_CREDENTIALS = ['SIENGE_SUBDOMAIN', 'SIENGE_USER', 'SIENGE_PASS'];
+    private const array REQUIRED_CREDENTIALS = ['SIENGE_HOST', 'SIENGE_SUBDOMAIN', 'SIENGE_USER', 'SIENGE_PASS'];
 
     private const int UNITS_PAGE_SIZE = 200;
 
@@ -33,6 +33,11 @@ class Sienge
         $this->config = $credentials;
 
         return $this;
+    }
+
+    public function host(): ?string
+    {
+        return isset($this->config['SIENGE_HOST']) ? rtrim($this->config['SIENGE_HOST'], '/') : null;
     }
 
     public function subdomain(): ?string
@@ -129,7 +134,7 @@ class Sienge
         }
 
         return $request
-            ->baseUrl("https://api.sienge.com.br/{$this->config['SIENGE_SUBDOMAIN']}/public/api/v1")
+            ->baseUrl("{$this->host()}/{$this->config['SIENGE_SUBDOMAIN']}/public/api/v1")
             ->withBasicAuth($this->config['SIENGE_USER'], $this->config['SIENGE_PASS'])
             ->acceptJson()
             ->timeout(Config::get('iss-satellite.sienge.timeout', self::TIMEOUT_IN_SECONDS));
